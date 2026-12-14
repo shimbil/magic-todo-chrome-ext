@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<!-- ==========================================================================
+     Magic Todo - General-Purpose Todo & Task Management Popup
+     Developer: Al Shimbil Khan <shimbilmax@gmail.com> | +8801516711976
+     ========================================================================== -->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic Todo</title>
+  <link rel="stylesheet" href="styles/variables.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body data-theme="light">
+  <div class="magicmail-app">
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <img src="icon.png" alt="Magic Todo" class="brand-icon">
+        <div class="brand-titles">
+          <div class="brand-name">Magic <span>Todo</span></div>
+          <div class="brand-tagline" data-i18n="subtitle">Personal Task Manager</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-icon lang-btn" id="lang-toggle" title="Switch Language">
+          <span class="lang-text">EN</span>
+        </button>
+        <button type="button" class="btn-icon" id="theme-toggle" title="Toggle Light / Dark Mode">
+          <span id="themeToggleIcon">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
+        </button>
+        <button type="button" class="btn-icon" id="settings-toggle" title="Settings">
+          <svg class="icon-svg" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-body popup-body">
+      <div id="popupAlert" class="alert hidden" role="alert"></div>
+
+      <!-- Main Tasks View -->
+      <div id="main-view" class="popup-view">
+        <!-- Tasks List Card -->
+        <div class="card" id="tasks-card">
+          <div class="card-title-row">
+            <div class="card-title">
+              <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                <polyline points="9 11 12 14 22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+              <span data-i18n="yourTasks">Your Tasks</span>
+            </div>
+            <div class="card-header-actions">
+              <button type="button" id="toggle-search-btn" class="btn-icon btn-sm"
+                data-i18n-title="searchPlaceholder" title="Search tasks..." aria-expanded="false">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </button>
+              <button type="button" id="toggle-create-btn" class="btn-primary btn-sm new-task-btn"
+                aria-expanded="false">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span data-i18n="newBtnShort">New</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="creation-body" class="creation-body hidden">
+            <div class="creation-row">
+              <input type="text" id="task-title-input" data-i18n-placeholder="inputPlaceholder"
+                placeholder="What needs to be done?" autocomplete="off">
+            </div>
+            <textarea id="task-notes-input" class="creation-textarea" data-i18n-placeholder="descPlaceholder"
+              placeholder="Description (optional)..."></textarea>
+            <div class="creation-meta-row">
+              <div class="segmented-switch creation-prio-switch" role="tablist" aria-label="Task Priority">
+                <button type="button" class="seg-btn" id="prioLowBtn" data-priority="low" role="tab"
+                  data-i18n="prioLow">Low</button>
+                <button type="button" class="seg-btn active" id="prioMedBtn" data-priority="medium" role="tab"
+                  data-i18n="prioMed">Med</button>
+                <button type="button" class="seg-btn" id="prioHighBtn" data-priority="high" role="tab"
+                  data-i18n="prioHigh">High</button>
+              </div>
+              <input type="date" id="task-due-input" class="creation-date-input" title="Due Date">
+              <input type="time" id="task-time-input" class="creation-time-input" title="Reminder Time">
+              <select id="task-category-select" class="creation-select" title="Category">
+                <option value="personal" data-i18n="catPersonal">Personal</option>
+                <option value="work" data-i18n="catWork">Work</option>
+                <option value="shopping" data-i18n="catShopping">Shopping</option>
+                <option value="health" data-i18n="catHealth">Health</option>
+                <option value="study" data-i18n="catStudy">Study</option>
+                <option value="other" data-i18n="catOther">Other</option>
+              </select>
+            </div>
+            <div class="creation-actions-bar">
+              <label class="inline-switch-label" title="Include in toolbar badge count &amp; notifications">
+                <span data-i18n="alwaysNotifyLabel">Always Notify</span>
+                <span class="switch switch-sm">
+                  <input type="checkbox" id="task-always-notify" checked>
+                  <span class="slider"></span>
+                </span>
+              </label>
+              <button type="button" id="cancel-create-btn" class="btn-secondary creation-cancel-btn">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span data-i18n="cancel">Cancel</span>
+              </button>
+              <button type="button" id="add-task-btn" class="btn-primary creation-save-btn"
+                data-i18n-title="addBtnTitle" title="Add Task">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span data-i18n="addShort">Add Task</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="tasks-list-section">
+            <div class="task-toolbar hidden" id="task-toolbar">
+              <div class="preset-search-wrap">
+                <svg class="icon-svg icon-svg-sm preset-search-icon" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="task-search" class="preset-search-input"
+                  data-i18n-placeholder="searchPlaceholder" placeholder="Search tasks..." autocomplete="off">
+                <button type="button" id="clear-search-btn" class="btn-icon btn-sm search-clear-btn hidden"
+                  title="Clear search">×</button>
+              </div>
+            </div>
+
+            <div class="segmented-switch task-tabs" id="task-tabs" role="tablist" aria-label="Task Views">
+              <button type="button" class="seg-btn active" data-tab="today" role="tab" data-i18n="tabToday">Today</button>
+              <button type="button" class="seg-btn" data-tab="upcoming" role="tab" data-i18n="tabUpcoming">Upcoming</button>
+              <button type="button" class="seg-btn" data-tab="past" role="tab" data-i18n="tabPast">Past</button>
+              <button type="button" class="seg-btn" data-tab="completed" role="tab" data-i18n="tabCompleted">Completed</button>
+              <button type="button" class="seg-btn" data-tab="all" role="tab" data-i18n="tabAll">All</button>
+            </div>
+
+            <div id="tasks-list" class="tasks-list"></div>
+            <div id="pagination-bar" class="pagination-bar hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings & Developer View -->
+      <div id="settings-panel" class="popup-view hidden">
+        <div class="settings-nav-bar">
+          <button type="button" class="btn-ghost btn-sm settings-back-btn" id="settingsBackBtn">
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span data-i18n="backToTasks">Back to Tasks</span>
+          </button>
+        </div>
+
+        <!-- Preferences Card -->
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span data-i18n="preferences">Preferences</span>
+          </div>
+          <div class="setting-list">
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="notificationsTitle">Task Notifications</h3>
+                <p data-i18n="notificationsDesc">Notify when a task reaches its scheduled date and reminder time.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-notifications">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="persistentNotifTitle">Persistent Notifications</h3>
+                <p data-i18n="persistentNotifDesc">Keep task notifications visible until you dismiss them.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-persistent-notifications">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="showBadgeTitle">Show Badge Count</h3>
+                <p data-i18n="showBadgeDesc">Display pending task count on the app icon.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-show-badge">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="moveCompletedTitle">Move Completed to Bottom</h3>
+                <p data-i18n="moveCompletedDesc">Keep active tasks at the top and completed ones below.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-move-completed">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="sortDueDateTitle">Sort by Due Date First</h3>
+                <p data-i18n="sortDueDateDesc">Prioritize tasks with upcoming or overdue due dates.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-sort-due">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h3 data-i18n="confirmDeleteTitle">Confirm Before Delete</h3>
+                <p data-i18n="confirmDeleteDesc">Ask for inline confirmation before deleting a task.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-confirm-delete">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Management Card -->
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span data-i18n="dataManagement">Data Management</span>
+          </div>
+          <div class="settings-actions">
+            <button type="button" id="export-btn" class="btn-secondary" data-i18n-title="exportTitle"
+              title="Export Tasks">
+              <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span data-i18n="export">Export</span>
+            </button>
+            <button type="button" id="import-btn" class="btn-secondary" data-i18n-title="importTitle"
+              title="Import Tasks">
+              <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-i18n="import">Import</span>
+            </button>
+            <input type="file" id="import-file" accept=".json" class="hidden">
+          </div>
+        </div>
+
+        <!-- Developer Card -->
+        <div class="developer-card">
+          <div class="developer-card-header">
+            <div class="developer-identity">
+              <div class="developer-monogram" aria-hidden="true">SK</div>
+              <div class="developer-meta">
+                <div class="developer-name-row">
+                  <span class="developer-fullname">Al Shimbil Khan</span>
+                  <span class="developer-role-badge" data-i18n="developer">Developer</span>
+                </div>
+                <div class="developer-tagline">Magic Todo &bull; Personal Task Manager</div>
+              </div>
+            </div>
+            <span class="developer-version-pill">v1.0</span>
+          </div>
+
+          <div class="developer-contact-grid">
+            <a href="mailto:shimbilmax@gmail.com" class="dev-contact-tile" title="Send Email to shimbilmax@gmail.com">
+              <span class="dev-contact-icon">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </span>
+              <span class="dev-contact-text">
+                <span class="dev-contact-label" data-i18n="devEmail">Email</span>
+                <span class="dev-contact-value">shimbilmax@gmail.com</span>
+              </span>
+            </a>
+            <a href="tel:+8801516711976" class="dev-contact-tile" title="Call or WhatsApp +8801516711976">
+              <span class="dev-contact-icon">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <span class="dev-contact-text">
+                <span class="dev-contact-label" data-i18n="devPhone">Phone</span>
+                <span class="dev-contact-value">+8801516711976</span>
+              </span>
+            </a>
+            <a href="https://webspl.com" target="_blank" rel="noopener noreferrer" class="dev-contact-tile"
+              title="Visit webspl.com">
+              <span class="dev-contact-icon">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </span>
+              <span class="dev-contact-text">
+                <span class="dev-contact-label">Website</span>
+                <span class="dev-contact-value">webspl.com</span>
+              </span>
+            </a>
+          </div>
+
+          <div class="developer-support-strip">
+            <div class="support-strip-left">
+              <span class="support-heart-badge" aria-hidden="true">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </span>
+              <div class="support-meta">
+                <span class="support-title">Happy Using? Support My Project</span>
+                <span class="support-desc">Help fund updates, improvements &amp; maintenance</span>
+              </div>
+            </div>
+            <div class="support-strip-right">
+              <span class="support-method-pill">bKash (Personal)</span>
+              <span class="support-number">01516711976</span>
+              <button type="button" class="support-copy-btn" data-copy="01516711976" data-copy-label="bKash number"
+                title="Copy bKash Personal number">
+                <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span class="copy-btn-label">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="popup-footer">
+      <span class="developer-info">By Al Shimbil Khan</span>
+      <button type="button" class="footer-link" id="clear-done-btn" data-i18n="clearDoneShort">Clear Completed</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
